@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Ding Dong — la sonnette qui fait sonner votre téléphone. Posez-la chez vous en réalité augmentée.">
+  <title>Ding Dong — Voir en réalité augmentée</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Italiana&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <!-- <model-viewer> (Google), version épinglée -->
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #000;
+      --text: #f2f0eb;
+      --muted: #9a978f;
+      --gold: #d9c08a;
+      --halo: rgba(217, 192, 138, 0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body { height: 100%; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      font-weight: 300;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Léger halo derrière le modèle */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 70% 45% at 50% 52%, var(--halo), transparent 70%),
+        radial-gradient(ellipse 120% 80% at 50% 110%, rgba(255,255,255,0.04), transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    header, main, footer { position: relative; z-index: 1; }
+
+    header {
+      text-align: center;
+      padding: calc(env(safe-area-inset-top) + 2.2rem) 1.5rem 0;
+    }
+
+    h1 {
+      font-family: "Italiana", serif;
+      font-weight: 400;
+      font-size: clamp(3rem, 16vw, 5.5rem);
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
+
+    .tagline {
+      margin-top: 0.8rem;
+      font-size: clamp(0.95rem, 4vw, 1.1rem);
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+
+    .rule {
+      width: 48px;
+      height: 1px;
+      margin: 1.2rem auto 0;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 1rem;
+    }
+
+    model-viewer {
+      width: 100%;
+      max-width: 640px;
+      height: clamp(340px, 58svh, 620px);
+      background: transparent;
+      --poster-color: transparent;
+      --progress-bar-color: var(--gold);
+      --progress-bar-height: 2px;
+      touch-action: pan-y;
+      outline: none;
+    }
+
+    /* Bouton AR personnalisé (slot="ar-button") */
+    .ar-button {
+      position: absolute;
+      left: 50%;
+      bottom: 1.25rem;
+      transform: translateX(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      min-height: 56px;
+      padding: 0 2rem;
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      background: linear-gradient(180deg, #e6d19f, #c4a76a);
+      color: #111;
+      font: 500 1.05rem/1 "Inter", system-ui, sans-serif;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(217, 192, 138, 0.25);
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .ar-button:active { transform: translateX(-50%) scale(0.97); }
+    .ar-button svg { width: 22px; height: 22px; }
+
+    /* Message de repli */
+    .fallback {
+      display: none;
+      max-width: 420px;
+      margin: 0.5rem auto 0;
+      padding: 1rem 1.25rem;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px;
+      background: rgba(255,255,255,0.04);
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+      text-align: center;
+    }
+    .fallback strong { color: var(--text); font-weight: 500; }
+    .fallback.visible { display: block; }
+
+    .hint {
+      margin-top: 0.6rem;
+      font-size: 0.8rem;
+      color: #6b6963;
+      text-align: center;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem 1rem calc(env(safe-area-inset-bottom) + 1.5rem);
+      font-size: 0.75rem;
+      color: #55534e;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    @media (min-width: 900px) {
+      header { padding-top: 3.5rem; }
+      model-viewer { height: 62vh; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ar-button { transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Ding Dong</h1>
+    <p class="tagline">La sonnette qui fait sonner votre téléphone</p>
+    <div class="rule"></div>
+  </header>
+
+  <main>
+    <model-viewer
+      id="sonnette"
+      src="Sonnette_DingDong.glb"
+      alt="Modèle 3D de la sonnette de comptoir Ding Dong, finition chromée"
+      ar
+      ar-modes="webxr scene-viewer quick-look"
+      ar-scale="fixed"
+      ar-placement="floor"
+      camera-controls
+      auto-rotate
+      auto-rotate-delay="0"
+      rotation-per-second="12deg"
+      interaction-prompt="none"
+      environment-image="neutral"
+      tone-mapping="neutral"
+      exposure="1.2"
+      shadow-intensity="1"
+      shadow-softness="1"
+      camera-orbit="30deg 70deg 120%"
+      min-camera-orbit="auto auto auto"
+      loading="eager">
+
+      <div slot="progress-bar"></div>
+
+      <button slot="ar-button" class="ar-button" aria-label="Voir la sonnette chez moi en réalité augmentée">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z"/>
+          <path d="M3 7l9 5 9-5M12 12v10"/>
+        </svg>
+        Voir chez moi
+      </button>
+    </model-viewer>
+
+    <p class="fallback" id="fallback" role="status">
+      <strong>La réalité augmentée n'est pas disponible sur cet appareil.</strong><br>
+      Vous pouvez quand même faire tourner la sonnette du doigt.
+      Pour la poser chez vous, ouvrez cette page dans <strong>Chrome sur Android</strong>
+      (avec « Google Play Services pour la RA ») ou dans <strong>Safari sur iPhone</strong>.
+    </p>
+
+    <p class="hint" id="hint">Glissez pour tourner · Taille réelle 8,4 cm</p>
+  </main>
+
+  <footer>Ding Dong · Prototype</footer>
+
+  <script type="module">
+    const viewer = document.getElementById('sonnette');
+    const fallback = document.getElementById('fallback');
+
+    const showFallback = () => {
+      fallback.classList.add('visible');
+      fallback.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+
+    // Pas d'AR possible du tout (ordinateur, navigateur non compatible…)
+    viewer.addEventListener('load', () => {
+      if (!viewer.canActivateAR) showFallback();
+    });
+
+    // L'AR a été tentée mais a échoué (ARCore absent, Scene Viewer indisponible…)
+    viewer.addEventListener('ar-status', (e) => {
+      if (e.detail.status === 'failed') showFallback();
+    });
+
+    // Retour de Scene Viewer en échec : model-viewer ajoute ce fragment à l'URL
+    const checkHash = () => {
+      if (location.hash === '#model-viewer-no-ar-fallback') showFallback();
+    };
+    checkHash();
+    window.addEventListener('hashchange', checkHash);
+
+    // Fichier .glb introuvable ou illisible
+    viewer.addEventListener('error', () => {
+      fallback.innerHTML = '<strong>Le modèle 3D n\'a pas pu être chargé.</strong><br>Vérifiez que Sonnette_DingDong.glb est bien à côté de index.html.';
+      showFallback();
+    });
+  </script>
+</body>
+</html>
